@@ -1,0 +1,19 @@
+{
+	"name": "Shellular",
+	"short_name": "Shellular",
+	"description": "Host your dev environment for remote access from your phone.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "fullscreen",
+	"orientation": "portrait",
+	"background_color": "#0d0d0f",
+	"theme_color": "#0d0d0f",
+	"icons": [
+		{
+			"src": "logo.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		}
+	]
+}
