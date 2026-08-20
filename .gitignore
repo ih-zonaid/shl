@@ -1,0 +1,34 @@
+# This repo combines app/ and packages/ (each imported via git subtree).
+# They carry their own .gitignore for subtree-specific rules (Xcode/Gradle
+# artifacts, dist/, etc.) — this file only covers root-level and cross-cutting
+# concerns, deliberately kept scoped so it doesn't shadow nested un-ignore
+# rules (e.g. app/.gitignore un-ignores .vscode/extensions.json).
+
+# OS junk (any depth)
+.DS_Store
+Thumbs.db
+
+# Env & secrets (any depth)
+.env
+.env.local
+*.local
+
+# Logs (any depth)
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependencies & build output — defense in depth; app/ and packages/ also
+# ignore these within their own trees.
+node_modules/
+dist/
+dist-ssr/
+
+# Editors/IDE — root-level only. app/ and packages/ manage their own.
+/.vscode/
+/.idea/
+
+# Claude Code local settings
+.claude/

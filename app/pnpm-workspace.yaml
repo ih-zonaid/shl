@@ -2,5 +2,11 @@ allowBuilds:
   '@parcel/watcher': true
   core-js: true
   core-js-pure: true
+
 minimumReleaseAgeExclude:
   - '@shellular/protocol'
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - core-js
+  - core-js-pure
