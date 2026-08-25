@@ -1,0 +1,278 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Lab Face Swap — Settings</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--fg: #14161a;
+				--muted: #6b7280;
+				--bg: #fff;
+				--panel: #fafafa;
+				--line: #e2e4e8;
+				--accent: #2f6fed;
+				--ok: #1a7f4b;
+				--bad: #c62828;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--fg: #e8eaed;
+					--muted: #9aa0a6;
+					--bg: #17181b;
+					--panel: #1f2125;
+					--line: #33363b;
+					--ok: #4caf7d;
+					--bad: #ef5350;
+				}
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 32px 24px 64px;
+				font: 14px/1.5 system-ui, -apple-system, sans-serif;
+				color: var(--fg);
+				background: var(--bg);
+			}
+			main {
+				max-width: 820px;
+				margin: 0 auto;
+			}
+			h1 {
+				margin: 0 0 4px;
+				font-size: 20px;
+			}
+			.sub {
+				margin: 0 0 28px;
+				color: var(--muted);
+			}
+			section {
+				margin-bottom: 28px;
+				padding: 18px 20px;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				background: var(--panel);
+			}
+			h2 {
+				margin: 0 0 4px;
+				font-size: 15px;
+			}
+			.hint {
+				margin: 0 0 14px;
+				color: var(--muted);
+				font-size: 12.5px;
+			}
+			label {
+				display: block;
+				margin-bottom: 4px;
+				font-size: 12px;
+				font-weight: 600;
+				letter-spacing: 0.02em;
+			}
+			.note {
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 11.5px;
+			}
+			input[type="text"],
+			input[type="number"],
+			textarea {
+				width: 100%;
+				padding: 7px 9px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--bg);
+				color: inherit;
+				font: inherit;
+			}
+			textarea {
+				min-height: 68px;
+				resize: vertical;
+				font: 13px/1.5 ui-monospace, monospace;
+			}
+			.row {
+				display: flex;
+				gap: 10px;
+				align-items: flex-start;
+			}
+			.row > :first-child {
+				flex: 1;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+				gap: 14px;
+			}
+			button {
+				padding: 8px 14px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--bg);
+				color: inherit;
+				font: inherit;
+				white-space: nowrap;
+				cursor: pointer;
+			}
+			button:hover {
+				border-color: var(--accent);
+			}
+			button.primary {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #fff;
+			}
+			.status {
+				margin-left: 10px;
+				font-size: 12.5px;
+				color: var(--muted);
+			}
+			.status.ok {
+				color: var(--ok);
+			}
+			.status.bad {
+				color: var(--bad);
+			}
+			iframe {
+				width: 100%;
+				height: 520px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--bg);
+			}
+			.fallback {
+				padding: 26px;
+				border: 1px dashed var(--line);
+				border-radius: 8px;
+				color: var(--muted);
+				text-align: center;
+			}
+			footer {
+				display: flex;
+				gap: 10px;
+				align-items: center;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Lab Face Swap</h1>
+			<p class="sub">Settings for the extension and a way into the server's own.</p>
+
+			<section>
+				<h2>Swap server</h2>
+				<p class="hint">
+					reel_server.py — photos, single frames and whole-video renders all
+					answer on this one port.
+				</p>
+				<label for="server">Base URL</label>
+				<div class="row">
+					<input id="server" type="text" spellcheck="false" />
+					<button id="test">Test</button>
+				</div>
+				<div class="note">
+					Prefer <code>127.0.0.1</code> over a LAN IP: loopback counts as a
+					trustworthy origin, so plain http to it is never blocked. For another
+					machine, forward it —
+					<code>ssh -N -L 8090:localhost:8090 you@host</code>.
+				</div>
+				<div id="testStatus" class="status"></div>
+			</section>
+
+			<section>
+				<h2>Face</h2>
+				<p class="hint">
+					The server's own picker, embedded. It owns the face list and the
+					models, so this stays a window onto it rather than a second copy that
+					could drift.
+				</p>
+				<div class="row" style="margin-bottom: 12px">
+					<div></div>
+					<button id="reloadFace">Reload</button>
+					<button id="openFace">Open in a tab</button>
+				</div>
+				<iframe id="face" hidden></iframe>
+				<div id="faceFallback" class="fallback" hidden>
+					Could not embed the picker. If the server sends
+					<code>X-Frame-Options</code>, use <strong>Open in a tab</strong>.
+				</div>
+			</section>
+
+			<section>
+				<h2>What gets swapped</h2>
+				<p class="hint">
+					These were compiled-in constants on Android. Raising the caps means
+					more images per round trip, not faster ones — the server swaps
+					serially.
+				</p>
+				<div class="grid">
+					<div>
+						<label for="minSize">Minimum size (px)</label>
+						<input id="minSize" type="number" min="16" max="1000" step="1" />
+						<div class="note">Shorter side. Below this it's an icon.</div>
+					</div>
+					<div>
+						<label for="maxImages">Images per one-shot</label>
+						<input id="maxImages" type="number" min="1" max="40" step="1" />
+					</div>
+					<div>
+						<label for="batch">Images per auto batch</label>
+						<input id="batch" type="number" min="1" max="20" step="1" />
+					</div>
+					<div>
+						<label for="maxQueue">Auto queue ceiling</label>
+						<input id="maxQueue" type="number" min="1" max="200" step="1" />
+						<div class="note">Fast scrolling drops the oldest.</div>
+					</div>
+					<div>
+						<label for="debounceMs">Debounce (ms)</label>
+						<input id="debounceMs" type="number" min="0" max="3000" step="10" />
+					</div>
+					<div>
+						<label for="marginPx">Pre-load margin (px)</label>
+						<input id="marginPx" type="number" min="0" max="3000" step="10" />
+						<div class="note">How far above the fold to start.</div>
+					</div>
+				</div>
+			</section>
+
+			<section>
+				<h2>Video frames</h2>
+				<p class="hint">
+					The one path that uploads pixels — a frame has no URL to hand over.
+				</p>
+				<div class="grid">
+					<div>
+						<label for="frameMaxPx">Longest side (px)</label>
+						<input id="frameMaxPx" type="number" min="240" max="3840" step="10" />
+					</div>
+					<div>
+						<label for="frameQuality">JPEG quality</label>
+						<input id="frameQuality" type="number" min="0.3" max="1" step="0.05" />
+						<div class="note">Smaller upload, not a faster swap.</div>
+					</div>
+				</div>
+			</section>
+
+			<section>
+				<h2>Start auto mode automatically</h2>
+				<p class="hint">
+					One hostname per line. Subdomains match, so
+					<code>facebook.com</code> covers <code>www.facebook.com</code>. Leave
+					empty to always start it by hand.
+				</p>
+				<textarea id="autoHosts" spellcheck="false" placeholder="facebook.com&#10;instagram.com"></textarea>
+			</section>
+
+			<footer>
+				<button id="save" class="primary">Save</button>
+				<button id="reset">Restore defaults</button>
+				<span id="saveStatus" class="status"></span>
+			</footer>
+		</main>
+
+		<script src="defaults.js"></script>
+		<script src="settings.js"></script>
+	</body>
+</html>

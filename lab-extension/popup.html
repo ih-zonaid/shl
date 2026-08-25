@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			:root {
+				color-scheme: light dark;
+				--fg: #111;
+				--bg: #fff;
+				--line: #d8d8d8;
+				--accent: #2f6fed;
+				--auto: #e53935;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--fg: #eee;
+					--bg: #1c1c1e;
+					--line: #3a3a3c;
+				}
+			}
+			body {
+				width: 260px;
+				margin: 0;
+				padding: 14px;
+				font: 13px/1.4 system-ui, sans-serif;
+				color: var(--fg);
+				background: var(--bg);
+			}
+			h1 {
+				margin: 0 0 10px;
+				font-size: 13px;
+				font-weight: 600;
+			}
+			label {
+				display: block;
+				margin: 12px 0 4px;
+				opacity: 0.7;
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+			}
+			input {
+				width: 100%;
+				box-sizing: border-box;
+				padding: 6px 8px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+			}
+			button {
+				width: 100%;
+				margin-top: 6px;
+				padding: 8px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			button:hover {
+				border-color: var(--accent);
+			}
+			button.primary {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #fff;
+			}
+			button.on {
+				background: var(--auto);
+				border-color: var(--auto);
+				color: #fff;
+			}
+			#status {
+				margin-top: 10px;
+				min-height: 1.4em;
+				font-size: 12px;
+				opacity: 0.75;
+			}
+			hr {
+				margin: 14px 0 0;
+				border: 0;
+				border-top: 1px solid var(--line);
+			}
+			kbd {
+				font: 11px/1 ui-monospace, monospace;
+				opacity: 0.6;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Lab Face Swap</h1>
+
+		<button id="once" class="primary">Swap what's on screen</button>
+		<button id="auto">Auto swap: off</button>
+		<button id="reset">Reset page</button>
+		<button id="reel" hidden>Render whole video…</button>
+
+		<div id="status"></div>
+
+		<hr />
+		<button id="settings">Settings — face, server, limits</button>
+		<div style="margin-top: 8px; text-align: center">
+			<kbd>Alt+Shift+S</kbd> swap · <kbd>Alt+Shift+A</kbd> auto
+		</div>
+
+		<script src="popup.js"></script>
+	</body>
+</html>

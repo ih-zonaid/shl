@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Lab Face Swap",
+  "version": "0.2.0",
+  "description": "Swaps faces in page images and video frames via reel_server.py.",
+  "permissions": ["storage", "cookies"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["defaults.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Lab Face Swap" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
+  "commands": {
+    "swap-once": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Swap what is on screen once"
+    },
+    "toggle-auto": {
+      "suggested_key": { "default": "Alt+Shift+A" },
+      "description": "Toggle auto swap"
+    }
+  }
+}
