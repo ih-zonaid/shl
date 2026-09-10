@@ -201,6 +201,12 @@ chrome.commands.onCommand.addListener(async (command) => {
 		const on = !autoTabs.get(tab.id);
 		setAuto(tab.id, on);
 		await chrome.tabs.sendMessage(tab.id, { type: "setAuto", on }).catch(() => {});
+		return;
+	}
+	if (command === "toggle-focus") {
+		await chrome.tabs
+			.sendMessage(tab.id, { type: "toggleFocus" })
+			.catch(() => {});
 	}
 });
 

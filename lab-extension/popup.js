@@ -70,6 +70,14 @@ $("reset").addEventListener("click", async () => {
 	if (res) say(res.msg);
 });
 
+$("focus").addEventListener("click", async () => {
+	const res = await toContent({ type: "toggleFocus" });
+	if (res) {
+		say(res.armed ? "Focus mode on" : "Focus mode off");
+		window.close();
+	}
+});
+
 $("reel").addEventListener("click", async () => {
 	const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 	if (!tab?.url) return;

@@ -38,7 +38,58 @@ defaults in `defaults.js` shared by all three contexts.
 | Swap what's on screen once | popup button, or <kbd>Alt+Shift+S</kbd> |
 | Auto swap as you scroll | popup toggle, or <kbd>Alt+Shift+A</kbd> |
 | Let the page be swapped again | **Reset page** |
+| View images one at a time | **Focus mode**, or <kbd>Alt+Shift+F</kbd>, or the **⛶ Focus** button on a Google Images page |
 | Render the whole video | **Render whole video…** (only shown when a video is on screen) |
+
+## Focus mode
+
+A distraction-free viewer over an image grid — `focus.js`. It reads the images
+already loaded in the page and shows them one at a time on a black backdrop.
+
+- **Google Images** (`udm=2` / `tbm=isch`) — shows the thumbnail already loaded
+  in the page (no network); **Full res** / `o` then fetches the full-size image
+  from the source URL in the result's `/imgres` link. Nudges Google's infinite
+  scroll when you near the end.
+- **Any other page** — every `<img>` currently in the DOM over ~140px.
+
+### Opening it
+
+- **Hover a result** on a Google Images page — a small **⛶ Focus** button
+  appears over the top-left of that image. Click it to open just that image in
+  the viewer. No mode to turn on; it's always there.
+- **<kbd>Alt+Shift+F</kbd> / popup button / bottom-right ⛶ Focus FAB** — toggles
+  *armed* focus mode: it opens the viewer at the first tile in view and stays
+  armed, so back on the grid (`Esc` / backdrop / `f`) a plain click on any photo
+  opens *that* photo instead of Google's preview. The FAB turns green
+  (**⛶ Focus: on**). Leave with the ✕ button, `Esc` from the grid, or the toggle.
+
+Either way: if the picked image is part of the loaded grid set, next/prev walk
+the rest from there; if it can't be placed in that set, the viewer just shows
+that one image (no counter, no arrows) — still with zoom and **Swap face**.
+
+| Key / gesture | Does |
+| --- | --- |
+| click a photo (while armed, on the grid) | open that photo in the viewer |
+| `←` `→` / space, on-screen `‹` `›`, drag sideways | previous / next |
+| wheel, `+` / `−`, the foot buttons, double-click | zoom (toward the cursor) |
+| drag while zoomed | pan |
+| `0` | reset zoom |
+| `o` / **Full res** button | fetch the full-size image from its source URL instead of the page thumbnail (falls back to the thumbnail if it won't load); toggles back with **Thumbnail** |
+| `s` / **Swap face** button | face-swap the current image in place; the button then toggles swapped ⇄ original |
+| `Esc` / `f` / click the backdrop | back to the grid (still armed) |
+| ✕ button / `Esc` from the grid | leave focus mode |
+
+**Swap face** sends the URL of *whatever resolution is on screen* — the page
+thumbnail by default, or the full-size source if **Full res** is on — to
+`reel_server.py` (`POST /swap`, same path the rest of the extension uses) and
+shows the returned frame right in the viewer, so you can zoom into the swapped
+face. Swapping the thumbnail is the fast path: it's already loaded and gstatic
+never blocks the server. The result is cached per image for the life of the
+page. Images with only a `data:` source can't be swapped — the server
+downloads by URL.
+
+The UI lives in a shadow root, so the host page's CSS can't reach it. Nothing
+here touches `reel_server.py` — it only looks at what the page already has.
 
 ## How it maps to the Android version
 
