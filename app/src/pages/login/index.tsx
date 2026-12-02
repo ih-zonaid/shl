@@ -3,7 +3,7 @@ import clsx from "clsx";
 import BottomSheet from "components/BottomSheet";
 import OfflineBanner from "components/OfflineBanner";
 import ServerSettingsForm from "components/ServerSettingsForm";
-import { LAB_ENABLED, openLab } from "lab";
+import { configureServer, LAB_ENABLED, openLab } from "lab";
 import { useAuth } from "lib/auth";
 import { getOnlineStatus } from "lib/utils";
 import { REACH_OUT_LINKS, type ReachOutLink } from "pages/reach-out";
@@ -150,15 +150,13 @@ export default function LoginPage({
 							})}
 						</div>
 
-						{process.env.DEV_MODE && (
-							<button
-								type="button"
-								className="haptic-trigger relative flex min-h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-dashed border-warning bg-popup-background px-4 text-[15px] font-bold text-warning shadow-[var(--shadow)] transition-[background,border-color,transform] duration-150 active:scale-[0.98]"
-								onClick={() => devLogin()}
-							>
-								Dev Login (local only)
-							</button>
-						)}
+						<button
+							type="button"
+							className="haptic-trigger relative flex min-h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-dashed border-warning bg-popup-background px-4 text-[15px] font-bold text-warning shadow-[var(--shadow)] transition-[background,border-color,transform] duration-150 active:scale-[0.98]"
+							onClick={() => devLogin()}
+						>
+							Dev Login (local only)
+						</button>
 
 						{enabledProviders.length === 0 && (
 							<div className="flex items-start gap-2.5 rounded-xl border border-[color-mix(in_srgb,var(--warning)_22%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-3.5 py-3">
@@ -219,6 +217,14 @@ export default function LoginPage({
 								onClick={() => openLab()}
 							>
 								Lab browser
+							</button>
+							<span className="h-3 w-px bg-line-soft" aria-hidden="true" />
+							<button
+								type="button"
+								className="haptic-trigger transition-colors active:text-primary-text"
+								onClick={() => void configureServer()}
+							>
+								Lab server
 							</button>
 						</>
 					)}

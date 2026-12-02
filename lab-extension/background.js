@@ -210,6 +210,51 @@ chrome.commands.onCommand.addListener(async (command) => {
 	}
 });
 
+// ─── Right-click an image ────────────────────────────────────────
+
+/**
+ * Opens the swapped image full-size in its own tab.
+ *
+ * The tab is an extension page rather than a `data:` URL: Chrome refuses to
+ * navigate a top-level document to data:, so the swap has to happen inside a
+ * page we control. That also gives the swap somewhere to report failure —
+ * "no face", "server down" — instead of opening a blank tab.
+ *
+ * Registration is idempotent: creating an existing id throws, and the menu
+ * persists across worker restarts, so the error is simply ignored.
+ */
+const SWAP_IMAGE_MENU = "lab-swap-image";
+
+chrome.contextMenus.create(
+	{
+		id: SWAP_IMAGE_MENU,
+		title: "Swap face in this image",
+		contexts: ["image"],
+	},
+	() => {
+		// Expected on every start after the first; nothing to report.
+		void chrome.runtime.lastError;
+	},
+);
+
+chrome.contextMenus.onClicked.addListener(async (info) => {
+	if (info.menuItemId !== SWAP_IMAGE_MENU || !info.srcUrl) return;
+	// srcUrl can be a data: URI; the server decodes those too, so this one
+	// path covers both http(s) images and inline ones.
+	const key = "swap-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+	try {
+		await chrome.storage.session.set({
+			[key]: { src: info.srcUrl, referer: info.pageUrl || "" },
+		});
+	} catch (e) {
+		console.error("could not stash image", e);
+		return;
+	}
+	await chrome.tabs.create({
+		url: chrome.runtime.getURL("viewer.html?k=" + encodeURIComponent(key)),
+	});
+});
+
 // First run: land on the settings page, because the default server address is
 // a guess and the face is not chosen yet.
 chrome.runtime.onInstalled.addListener((details) => {

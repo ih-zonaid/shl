@@ -2,6 +2,7 @@ import { pushPage } from "App";
 import RatingDialog from "components/RatingDialog";
 import TabPageHeader from "components/TabPageHeader";
 import AboutPage from "pages/about";
+import { configureServer, LAB_ENABLED, openLab } from "lab";
 import EmulatorPage from "pages/emulator";
 import PortsPage from "pages/ports";
 import ReachOutPage from "pages/reach-out";
@@ -38,6 +39,28 @@ export default function MoreTab() {
 				pushPage("ports", <PortsPage />, { showConnectionBanner: false });
 			},
 		},
+		...(LAB_ENABLED
+			? [
+					{
+						id: "lab",
+						label: "Lab browser",
+						description: "Browse with face swap on images and video",
+						icon: "icon-globe",
+						onTap: () => {
+							void openLab();
+						},
+					},
+					{
+						id: "lab-server",
+						label: "Lab server",
+						description: "Address of the machine running reel_server.py",
+						icon: "icon-server",
+						onTap: () => {
+							void configureServer();
+						},
+					},
+				]
+			: []),
 		{
 			id: "settings",
 			label: "Settings",
