@@ -13,6 +13,7 @@ const _AiBackendSchema = z.enum([
 	"hermes",
 	"grok-build",
 	"antigravity",
+	"command-code",
 ]);
 export const AiBackendSchema = z.union([_AiBackendSchema, z.string()]);
 export type AiBackend = z.infer<typeof _AiBackendSchema> | (string & {});

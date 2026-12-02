@@ -1,9 +1,11 @@
 import { getAgentIcon } from "lib/agents";
 import type { AcpAgentInfo } from "state/acp";
 import antigravityIcon from "res/antigravity.png";
+import commandCodeIcon from "res/command-code.png";
 
 const AGENT_ICONS: Partial<Record<AcpAgentInfo["id"], string>> = {
 	antigravity: antigravityIcon,
+	"command-code": commandCodeIcon,
 };
 
 interface AgentIconProps {

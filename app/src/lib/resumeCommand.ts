@@ -23,6 +23,8 @@ export function getResumeCommand(
 			return `${cd}pi --resume ${sessionId}`;
 		case "hermes":
 			return `${cd}hermes --resume ${sessionId}`;
+		case "command-code":
+			return `${cd}cmd --resume ${sessionId}`;
 		default:
 			return `Session: ${sessionId}`;
 	}

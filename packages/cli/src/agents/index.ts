@@ -26,6 +26,7 @@ import { ACP } from "./base";
 import { Antigravity } from "./antigravity";
 import { ClaudeCode } from "./claude-code";
 import { Codex } from "./codex";
+import { CommandCode } from "./command-code";
 import { Copilot } from "./copilot";
 import { Cursor } from "./cursor";
 import { AgentUnavailableError } from "./errors";
@@ -2372,6 +2373,8 @@ function createAgentRuntime(
 			return GrokBuild.create();
 		case "antigravity":
 			return Antigravity.create();
+		case "command-code":
+			return CommandCode.create();
 		default:
 			if (descriptor.source === "custom") {
 				return new ACP(descriptor);

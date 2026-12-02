@@ -211,6 +211,25 @@ export const BUILTIN_AGENT_DESCRIPTORS: Record<AgentId, AgentDescriptor> = {
 			args: ["agent", "stdio"],
 		},
 	},
+	"command-code": {
+		id: "command-code",
+		name: "Command Code",
+		title: "Command Code",
+		// The package also installs a `cmd` bin, but on Windows that name
+		// resolves to cmd.exe, so probe and spawn the `cmdc` alias instead.
+		agentExecutable: "cmdc",
+		note: "Command Code needs a one-time `cmd login` (or COMMAND_CODE_API_KEY in the environment). Its ACP agent reuses that account.",
+		installationCommands: {
+			npm: {
+				os: ["all"],
+				command: "npm i -g command-code",
+			},
+		},
+		spawn: {
+			command: "cmdc",
+			args: ["acp"],
+		},
+	},
 	antigravity: {
 		id: "antigravity",
 		name: "Antigravity",

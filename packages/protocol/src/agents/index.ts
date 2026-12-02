@@ -28,6 +28,7 @@ export const AGENT_IDS = [
 	"hermes",
 	"grok-build",
 	"antigravity",
+	"command-code",
 ];
 
 export const AcpAgentConnectionStates = [

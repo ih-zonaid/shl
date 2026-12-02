@@ -22,6 +22,8 @@ export function getAgentIcon(agent: AiBackend) {
 			return "icon-grok";
 		case "antigravity":
 			return "icon-antigravity";
+		case "command-code":
+			return "icon-terminal";
 		default:
 			return "icon-message-square";
 	}
