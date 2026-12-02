@@ -3,7 +3,7 @@
   "name": "Lab Face Swap",
   "version": "0.2.0",
   "description": "Swaps faces in page images and video frames via reel_server.py.",
-  "permissions": ["storage", "cookies"],
+  "permissions": ["storage", "cookies", "contextMenus"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
