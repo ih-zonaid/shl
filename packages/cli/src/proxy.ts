@@ -4,7 +4,7 @@ import { Agent as HttpsAgent, request as httpsRequest } from "node:https";
 import { MsgType } from "@shellular/protocol";
 import WebSocket from "ws";
 import type { Connection } from "./connection";
-import { encryptBytes } from "./encryption";
+import { encryptBytes, isEncryptionEnabled } from "./encryption";
 
 const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 const PROXY_BINARY_MAGIC = Buffer.from("SHPB");
@@ -287,12 +287,16 @@ function buildProxyBinaryFrame(
 		throw new Error("Client id is too large for proxy binary frame");
 	}
 
-	const { nonce, ciphertext } = encryptBytes(plaintext);
+	// --no-e2ee: version 2, zeroed nonce, payload left as plaintext.
+	const plain = !isEncryptionEnabled();
+	const { nonce, ciphertext } = plain
+		? { nonce: new Uint8Array(24), ciphertext: plaintext }
+		: encryptBytes(plaintext);
 	const frame = Buffer.allocUnsafe(
 		PROXY_BINARY_HEADER_BYTES + clientIdBytes.length + ciphertext.length,
 	);
 	PROXY_BINARY_MAGIC.copy(frame, 0);
-	frame.writeUInt8(PROXY_BINARY_VERSION, 4);
+	frame.writeUInt8(plain ? 2 : PROXY_BINARY_VERSION, 4);
 	frame.writeUInt8(kind, 5);
 	frame.writeUInt8(clientIdBytes.length, 6);
 	Buffer.from(nonce).copy(frame, 7);

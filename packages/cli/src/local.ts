@@ -16,7 +16,7 @@ import { Command } from "commander";
 import { AgentsManager } from "@/agents";
 import { config, ensureConfig } from "@/config";
 import { connect } from "@/connection";
-import { getKeyBase64, initEncryption } from "@/encryption";
+import { disableEncryption, getKeyBase64, initEncryption } from "@/encryption";
 import { initFilesystemHandler } from "@/filesystem";
 import { LocalRelay } from "@/local/server";
 import { WsScrcpyHost } from "@/local/ws-scrcpy-host";
@@ -43,6 +43,7 @@ interface LocalCliOptions {
 	dir: string;
 	appDir?: string;
 	emulator?: boolean;
+	e2ee?: boolean;
 }
 
 /**
@@ -102,6 +103,10 @@ async function main(): Promise<void> {
 			"Enable the Android emulator viewer (https://<host>:<port>/emulator). " +
 				"Streams a connected Android emulator to any phone on the LAN.",
 		)
+		.option(
+			"--no-e2ee",
+			"Disable end-to-end encryption (LAN-only; skips encrypt/decrypt and base64 on every message)",
+		)
 		.parse(process.argv);
 
 	const options = program.opts<LocalCliOptions>();
@@ -132,7 +137,9 @@ async function main(): Promise<void> {
 		appDir = undefined;
 	}
 
-	await initEncryption();
+	const e2ee = options.e2ee !== false;
+	if (e2ee) await initEncryption();
+	else disableEncryption();
 
 	// When --emulator is used, serve the full, proven ws-scrcpy experience
 	// (device-list picker + streaming + touch) via a vendored subprocess that
@@ -161,7 +168,7 @@ async function main(): Promise<void> {
 	};
 
 	const agentsManager = new AgentsManager();
-	const pairingCode = `${hostId}:${getKeyBase64()}`;
+	const pairingCode = `${hostId}:${e2ee ? getKeyBase64() : ""}`;
 
 	const relay = new LocalRelay({
 		port,
@@ -202,6 +209,7 @@ async function main(): Promise<void> {
 		workDir,
 		servingApp: Boolean(appDir),
 		emulatorEnabled: Boolean(wsScrcpy),
+		e2ee,
 	});
 
 	let shuttingDown = false;
@@ -225,12 +233,14 @@ function printBanner({
 	workDir,
 	servingApp,
 	emulatorEnabled,
+	e2ee,
 }: {
 	appUrl: string;
 	pasteCode: string;
 	workDir: string;
 	servingApp: boolean;
 	emulatorEnabled?: boolean;
+	e2ee: boolean;
 }) {
 	const host = new URL(appUrl).host;
 	const line = chalk.gray("─".repeat(52));
@@ -286,7 +296,9 @@ function printBanner({
 	logger.log();
 	logger.log(
 		chalk.yellow(
-			"⚠  Keep that code private — it contains the end-to-end encryption key.",
+			e2ee
+				? "⚠  Keep that code private — it contains the end-to-end encryption key."
+				: "⚠  E2EE is OFF (--no-e2ee): traffic is plaintext between app and host.",
 		),
 	);
 	logger.log(chalk.gray("Nothing leaves your LAN. Press Ctrl+C to stop.\n"));

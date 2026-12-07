@@ -12,6 +12,20 @@ const keyFilePath = path.join(
 );
 
 let key: Uint8Array;
+let e2eeEnabled = true;
+
+/**
+ * Turn E2EE off (LAN-only `--no-e2ee`). Messages and proxy frames then travel
+ * as plaintext over the loopback / TLS hops. Must match the app side, which
+ * detects it from an empty key in the pairing code.
+ */
+export function disableEncryption(): void {
+	e2eeEnabled = false;
+}
+
+export function isEncryptionEnabled(): boolean {
+	return e2eeEnabled;
+}
 
 export async function initEncryption(): Promise<void> {
 	await sodium.ready;

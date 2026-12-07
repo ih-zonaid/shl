@@ -85,7 +85,7 @@ import { nanoid } from "nanoid";
 import WebSocket from "ws";
 import { ConnectedClients } from "@/clients/connected";
 import { config } from "@/config";
-import { decrypt, encrypt } from "@/encryption";
+import { decrypt, encrypt, isEncryptionEnabled } from "@/encryption";
 import { logger } from "@/logger";
 import {
 	HostResolveError,
@@ -733,6 +733,15 @@ export class Connection extends EventEmitter {
 
 			return this.dispatchMessage(msg.data);
 		} else if (baseMsg.data.type !== MsgType.ENCRYPTED) {
+			if (!isEncryptionEnabled()) {
+				// --no-e2ee: the app sends plain messages (relay stamps clientId).
+				const msg = parseMessage(baseMsg.data, HostIncomingMsgSchema);
+				if (!msg.data) {
+					logger.error(`Received invalid message of type ${baseMsg.data.type}`);
+					return;
+				}
+				return this.dispatchMessage(msg.data);
+			}
 			if (config.SHELLULAR_DEV) {
 				logger.error(
 					`Received plain text message of type ${baseMsg.data.type}. Rejected for security.`,
@@ -903,6 +912,12 @@ export class Connection extends EventEmitter {
 		const msgWithId = { id, ...msg } as OutgoingMsg;
 
 		if (PLAINTEXT_TYPES.has(msg.type)) {
+			this.ws.send(JSON.stringify(msgWithId));
+		} else if (!isEncryptionEnabled()) {
+			// --no-e2ee: plain frame; the relay routes on the top-level clientId
+			// (already present on msgWithId for targeted messages).
+			const clientId = "clientId" in msg ? msg.clientId : undefined;
+			if (clientId && !this.clients.isConnected(clientId)) return;
 			this.ws.send(JSON.stringify(msgWithId));
 		} else {
 			const { nonce, ciphertext } = encrypt(JSON.stringify(msgWithId));

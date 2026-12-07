@@ -16,6 +16,8 @@ const COMPRESS_MIN_BYTES = 4 * 1024;
 let _ready = false;
 const PROXY_BINARY_MAGIC = new Uint8Array([0x53, 0x48, 0x50, 0x42]);
 const PROXY_BINARY_VERSION = 1;
+/** Same layout as v1, but the payload after the header is plaintext (--no-e2ee). */
+const PROXY_BINARY_VERSION_PLAIN = 2;
 const PROXY_BINARY_KIND_HTTP_RESPONSE_DATA = 1;
 const PROXY_BINARY_HEADER_BYTES = 4 + 1 + 1 + 1 + 24;
 const textDecoder = new TextDecoder();
@@ -51,6 +53,11 @@ export function parseConnectionString(raw: string): ParsedConnection {
 
 	const hostId = raw.slice(0, idx);
 	const base64Key = raw.slice(idx + 1);
+
+	// `hostId:` with an empty key = host started with --no-e2ee (no encryption).
+	if (base64Key.trim() === "") {
+		return { hostId, encryptionKey: new Uint8Array(0) };
+	}
 
 	const key = sodium.from_base64(base64Key, sodium.base64_variants.ORIGINAL);
 
@@ -148,7 +155,7 @@ export function decryptMessage(
 
 export function decryptProxyBinaryFrame(
 	frame: ArrayBuffer,
-	key: Uint8Array,
+	key: Uint8Array | null,
 ): ProxyBinaryHttpResponseData | null {
 	try {
 		const bytes = new Uint8Array(frame);
@@ -161,8 +168,10 @@ export function decryptProxyBinaryFrame(
 		const version = bytes[4];
 		const kind = bytes[5];
 		const clientIdLength = bytes[6];
+		const plain = version === PROXY_BINARY_VERSION_PLAIN;
 		if (
-			version !== PROXY_BINARY_VERSION ||
+			(version !== PROXY_BINARY_VERSION && !plain) ||
+			(!plain && !key) ||
 			kind !== PROXY_BINARY_KIND_HTTP_RESPONSE_DATA ||
 			clientIdLength === 0
 		) {
@@ -180,7 +189,9 @@ export function decryptProxyBinaryFrame(
 			bytes.subarray(clientIdStart, clientIdEnd),
 		);
 		const ciphertext = bytes.subarray(clientIdEnd);
-		const plaintext = sodium.crypto_secretbox_open_easy(ciphertext, nonce, key);
+		const plaintext = plain
+			? ciphertext
+			: sodium.crypto_secretbox_open_easy(ciphertext, nonce, key as Uint8Array);
 		if (plaintext.length < 8) return null;
 
 		const view = new DataView(
@@ -227,6 +238,7 @@ export function decryptProxyBinaryFrame(
  * Encode a raw Uint8Array key to standard base64 for persistence.
  */
 export function keyToBase64(key: Uint8Array): string {
+	if (key.length === 0) return "";
 	return sodium.to_base64(key, sodium.base64_variants.ORIGINAL);
 }
 
@@ -234,5 +246,6 @@ export function keyToBase64(key: Uint8Array): string {
  * Decode a base64-encoded key back to Uint8Array.
  */
 export function keyFromBase64(base64: string): Uint8Array {
+	if (base64 === "") return new Uint8Array(0);
 	return sodium.from_base64(base64, sodium.base64_variants.ORIGINAL);
 }

@@ -224,7 +224,8 @@ export class Connection extends EventTarget {
 	constructor(initialServerUrl: string, encryptionKey?: Uint8Array | null) {
 		super();
 		this.resolvedServerUrl = initialServerUrl;
-		this.encryptionKey = encryptionKey ?? null;
+		// An empty key means the host runs with --no-e2ee: talk plaintext.
+		this.encryptionKey = encryptionKey?.length ? encryptionKey : null;
 	}
 
 	private handleIncomingMessage(raw: string) {
@@ -268,13 +269,6 @@ export class Connection extends EventTarget {
 	}
 
 	private handleIncomingBinaryMessage(frame: ArrayBuffer) {
-		if (!this.encryptionKey) {
-			console.warn(
-				"[E2EE] Received proxy binary frame without an encryption key",
-			);
-			return;
-		}
-
 		const msg = decryptProxyBinaryFrame(frame, this.encryptionKey);
 		if (!msg) return;
 
