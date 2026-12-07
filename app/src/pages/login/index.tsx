@@ -46,7 +46,9 @@ export default function LoginPage({
 	const [whyOpen, setWhyOpen] = useState(false);
 	const [serverOpen, setServerOpen] = useState(false);
 	const enabledProviders = providers.filter((provider) => provider.enabled);
-	const showServerSettings = Boolean(error) || !online;
+	// Always offer the server address: a self-hosted/LAN server must be reachable
+	// to sign in, and its IP can change, so don't wait for an error to show it.
+	const showServerSettings = true;
 
 	return (
 		<div className="fixed inset-0 flex flex-col overflow-y-auto bg-primary text-primary-text pt-[calc(var(--sat,0px)+18px)] pb-[calc(var(--sab,0px)+32px)] px-5">
@@ -94,7 +96,7 @@ export default function LoginPage({
 								<p className="mt-1 text-[12.5px] leading-relaxed text-secondary-text">
 									{error
 										? "Update the address if your dev machine's IP changed, then save to retry."
-										: "Set your Shellular server address before signing in."}
+										: "Point the app at your Shellular server (e.g. your computer's LAN IP and port) before signing in."}
 								</p>
 							</div>
 						</div>
