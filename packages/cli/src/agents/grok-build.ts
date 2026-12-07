@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type * as acp from "@agentclientprotocol/sdk";
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 
 import { logger } from "@/logger";
 import { BUILTIN_AGENT_DESCRIPTORS } from "./agents";
@@ -83,15 +83,19 @@ export class GrokBuild extends ACP {
  * has never run Grok, or is on an older version) we return no sessions rather
  * than erroring — there is simply nothing to list.
  */
-export function readGrokSessions(
+export async function readGrokSessions(
 	dbPath: string,
 	cwd: string | undefined,
 	agentId = "grok-build",
-): acp.SessionInfo[] {
+): Promise<acp.SessionInfo[]> {
 	if (!existsSync(dbPath)) return [];
 
 	let db: Database.Database | undefined;
 	try {
+		// Loaded lazily so the CLI can boot on machines (e.g. Termux) where the
+		// native better-sqlite3 module isn't installed or compiled — only Grok
+		// session listing needs it.
+		const { default: Database } = await import("better-sqlite3");
 		// readonly avoids taking a write lock on a DB Grok owns; fileMustExist so a
 		// missing file (racing the existsSync above) throws instead of creating an
 		// empty DB we'd then leave behind.

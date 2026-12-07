@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -18,7 +19,40 @@ const SHELLULAR_DIR = path.resolve(os.homedir(), ".shellular");
 const CONFIG_FILE = path.resolve(SHELLULAR_DIR, "config.json");
 
 const username = os.userInfo().username.replace(/[^a-zA-Z0-9._-]/g, "_");
-const machineId = nodeMachineId.machineIdSync();
+
+/**
+ * node-machine-id only knows darwin/win32/linux/freebsd. Termux reports
+ * `process.platform === "android"`, where it throws (and the hostname is just
+ * "localhost"), so persist a random per-device id once and reuse it. This keeps
+ * local mode and the E2EE key filename stable across runs.
+ */
+function resolveMachineId(): string {
+	try {
+		const id = nodeMachineId.machineIdSync();
+		if (id) return id;
+	} catch {
+		// Unsupported platform; fall through.
+	}
+
+	const file = path.join(SHELLULAR_DIR, "machine-id");
+	try {
+		const id = fs.readFileSync(file, "utf-8").trim();
+		if (id) return id;
+	} catch {
+		// No persisted id yet.
+	}
+
+	const id = randomUUID();
+	try {
+		fs.mkdirSync(SHELLULAR_DIR, { recursive: true });
+		fs.writeFileSync(file, id, "utf-8");
+	} catch {
+		// If we can't persist it, still return a usable id for this run.
+	}
+	return id;
+}
+
+const machineId = resolveMachineId();
 
 const _config = {
 	NAME: "shellular",
