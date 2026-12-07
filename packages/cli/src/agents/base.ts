@@ -24,6 +24,7 @@ import {
 	newAiSessionFromResponse,
 	promptEndEvent,
 } from "./events";
+import { resolveSpawn } from "./npx-cache";
 import type {
 	AgentConnectionState,
 	AgentDescriptor,
@@ -796,11 +797,15 @@ export class ACP {
 			throw new Error("Agent process already spawned");
 		}
 
+		const launch = resolveSpawn(
+			this.descriptor.spawn.command,
+			this.descriptor.spawn.args,
+		);
 		const spawnedAgent = ACP.spawnAgentProcess({
 			name: this.id,
 			agentExecutable: this.descriptor.agentExecutable,
-			command: this.descriptor.spawn.command,
-			args: this.descriptor.spawn.args,
+			command: launch.command,
+			args: launch.args,
 			env: this.descriptor.spawn.env,
 			cwd: this.descriptor.spawn.cwd,
 		});

@@ -20,10 +20,10 @@ import { AcpContentBlockSchema, MsgType } from "@shellular/protocol";
 
 import { config } from "@/config";
 import type { Connection } from "@/connection";
-import { commandsExist } from "@/utils";
+import { commandExists, commandsExist } from "@/utils";
 import { BUILTIN_AGENT_DESCRIPTORS } from "./agents";
-import { ACP } from "./base";
 import { Antigravity } from "./antigravity";
+import { ACP } from "./base";
 import { ClaudeCode } from "./claude-code";
 import { Codex } from "./codex";
 import { CommandCode } from "./command-code";
@@ -34,6 +34,7 @@ import { GrokActiveSessionsWatcher } from "./grok-active-sessions-watcher";
 import { GrokBuild } from "./grok-build";
 import { Hermes } from "./hermes";
 import { NotifyBridge, type NotifyEvent } from "./notify-bridge";
+import { prefetchAgentPackage } from "./npx-cache";
 import { OpenCode } from "./opencode";
 import { Pi } from "./pi";
 import { type ExternalSessionUpdate, SessionWatcher } from "./session-watcher";
@@ -191,6 +192,16 @@ export class AgentsManager {
 		this.startSessionWatcher();
 		this.startGrokActiveSessionsWatcher();
 		this.startNotifyBridge();
+		this.prefetchAgentPackages();
+	}
+
+	/** Pre-install npx-launched agents that exist on this machine, so the first session doesn't pay for npx. */
+	private prefetchAgentPackages() {
+		for (const [id, d] of Object.entries(BUILTIN_AGENT_DESCRIPTORS)) {
+			if (!this.isAgentEnabled(id as AgentId)) continue;
+			if (d.agentExecutable && !commandExists(d.agentExecutable)) continue;
+			prefetchAgentPackage(d.spawn.command, d.spawn.args);
+		}
 	}
 
 	private startSessionWatcher() {
